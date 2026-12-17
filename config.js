@@ -12,9 +12,9 @@ window.SEKIGAE_CONFIG = {
   FORMS_URL: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3mVTtRa5_UCS25Lye5qk4ksx4v_qeGhMu0973fdvuABUMkRXRDdPMU1WNDBaVUpTQzBTUzBOWjZaNy4u&re5706bcc737349949c83013e7ac9b434=x',
   // これより長くなるときは、事前入力せずに「コピー → 貼り付け」で提出してもらいます
   FORMS_MAX_URL: 1800,
-  // 個人コード欄を出すか（Forms を「すべてのユーザーが回答可能」にするときは true がおすすめ）
-  // Excel の「設定」シートの「個人コードで確認」とそろえてください。
-  ASK_CODE: true,
+  // 個人コード欄を出すか（使わないときは false。番号だけで提出できます）
+  // true にするときは、Excel の「設定」シートの「個人コードで確認」も TRUE にしてください。
+  ASK_CODE: false,
 
   // Google で使うとき：Apps Script を「ウェブアプリ」として公開した URL（…/exec で終わるもの）
   GAS_URL: '',
