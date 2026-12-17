@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>席替え 希望調査</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%225%22 width=%2224%22 height=%2216%22 rx=%222%22 fill=%22%23e6cfa6%22 stroke=%22%23c4a676%22 stroke-width=%222%22/%3E%3Crect x=%2210%22 y=%2224%22 width=%2212%22 height=%224%22 rx=%221.5%22 fill=%22%232457c5%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <h1 id="title">席替え 希望調査</h1>
+      <p class="lead">座席は3つ、エリアは7つまで希望を出せます。重なった席は、書いた理由をもとに決めます。</p>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="identity" aria-labelledby="id-heading">
+      <h2 id="id-heading" class="visually-hidden">提出する人</h2>
+      <label class="field">
+        <span class="field-label">出席番号</span>
+        <input id="number" type="number" inputmode="numeric" min="1" max="40" placeholder="例：12" autocomplete="off">
+      </label>
+      <label class="field" id="code-field" hidden>
+        <span class="field-label">個人コード</span>
+        <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="先生から配られた4文字">
+      </label>
+      <label class="field" id="passcode-field" hidden>
+        <span class="field-label">合言葉</span>
+        <input id="passcode" type="text" autocomplete="off" placeholder="先生から聞いた合言葉">
+      </label>
+      <p id="number-error" class="field-error" hidden></p>
+    </section>
+
+    <nav class="steps" id="steps" aria-label="希望の順番"></nav>
+
+    <main class="workspace">
+      <section class="room" aria-label="教室の座席">
+        <div class="board" id="board">黒板・教卓</div>
+        <div class="map" id="map" role="grid" aria-label="座席表"></div>
+        <div class="sides"><span id="left-label">窓側</span><span id="right-label">廊下側</span></div>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="panel" aria-live="polite">
+        <div class="panel-head">
+          <h2 id="panel-title">第1希望</h2>
+          <p id="panel-kind" class="panel-kind"></p>
+        </div>
+        <div class="picked">
+          <p id="picked-text" class="picked-text">まだ選んでいません</p>
+          <button type="button" id="clear-btn" class="link-btn" hidden>選択を消す</button>
+        </div>
+        <label class="reason">
+          <span class="field-label">理由</span>
+          <textarea id="reason" rows="5"></textarea>
+          <span class="counter" id="counter">0 / 200</span>
+        </label>
+        <div class="panel-nav">
+          <button type="button" id="prev-btn" class="btn ghost">前の希望</button>
+          <button type="button" id="next-btn" class="btn">次の希望</button>
+        </div>
+      </section>
+    </main>
+
+    <details class="rules" id="rules" open>
+      <summary>希望が重なったときの決め方</summary>
+      <ol>
+        <li><strong>体に関する理由</strong>（視力・聴力・体調など）を一番に優先します。</li>
+        <li>次に<strong>学習に関する理由</strong>（板書が見やすい、集中できる など）。</li>
+        <li>その次に<strong>教室の環境についての理由</strong>で、筋道が通っていて具体的なもの（日差し・空調・音 など）。</li>
+        <li>それでも決まらないときは、希望の順位が高い人、最後は抽選です。</li>
+      </ol>
+      <p class="note">体に関する理由は、先生が確認することがあります。人に知られたくない事情は、ここに書かずに直接先生に伝えてもかまいません。</p>
+    </details>
+
+    <section class="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">提出する内容</h2>
+      <ol class="summary-list" id="summary-list"></ol>
+      <div class="submit-row">
+        <button type="button" id="submit-btn" class="btn primary">希望を提出する</button>
+        <p class="submit-note">提出し直すと、最後に提出した内容が使われます。</p>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="confirm" class="dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">この内容で提出しますか</h2>
+    <p id="confirm-who" class="confirm-who"></p>
+    <ol id="confirm-list" class="confirm-list"></ol>
+    <p id="confirm-error" class="field-error" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" id="confirm-back" class="btn ghost">戻って直す</button>
+      <button type="button" id="confirm-send" class="btn primary">提出する</button>
+    </div>
+  </dialog>
+
+  <dialog id="done" class="dialog" aria-labelledby="done-title">
+    <h2 id="done-title">提出しました</h2>
+    <p id="done-text"></p>
+    <pre id="done-demo" class="demo-payload" hidden></pre>
+    <div id="forms-box" class="forms-box" hidden>
+      <ol id="forms-steps" class="forms-steps"></ol>
+      <label class="field-label" for="forms-text">提出内容</label>
+      <textarea id="forms-text" class="forms-text" rows="7" readonly></textarea>
+      <div class="forms-actions">
+        <button type="button" id="forms-copy" class="btn">もう一度コピー</button>
+        <a id="forms-open" class="btn ghost" href="#" target="_blank" rel="noopener">フォームを開く</a>
+      </div>
+      <p id="forms-copy-state" class="submit-note" aria-live="polite"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="done-close" class="btn">閉じる</button>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
